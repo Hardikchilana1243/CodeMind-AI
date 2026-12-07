@@ -1,4 +1,4 @@
-
+import base64
 import os
 import re
 import httpx
@@ -77,3 +77,27 @@ def get_repository_tree(owner, repo, branch):
         url,
         params={"recursive": "1"}
     )
+
+#retrive file content
+def get_file_content(owner , repo , sha):
+
+    url = (
+        f"https://api.github.com/repos/"
+        f"{owner}/{repo}/git/blobs/{sha}"
+    )
+
+    data = _github_get(url)
+
+    if data.get("encoding") != "base64":
+        raise ValueError("Unsupported file encoding")
+    
+    encoded_content = data["content"]
+
+    decoded_bytes = base64.b64decode(encoded_content)
+
+    if len(decoded_bytes) > 256 * 1024:
+        raise ValueError("File exceeds maximum allowed size")
+    
+    decoded_content = decoded_bytes.decode("utf-8")
+
+    return decoded_content

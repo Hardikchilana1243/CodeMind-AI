@@ -147,10 +147,8 @@ def repository_files(request: RepositoryRequest):
         "folders": folders,
         "files": files
     }
-
-
+    
 @router.post("/source-files")
-
 def repository_source_files(request : RepositoryRequest):
 
     owner, repo , metadata = get_public_repository(request.url)
@@ -180,6 +178,32 @@ def repository_source_files(request : RepositoryRequest):
         "source_files" : source_files
     }
     
-@router.post("/indx_plan")
 
+@router.post("/index-plan")
 def repository_index_plan(request: RepositoryRequest):
+
+    owner, repo, metadata = get_public_repository(request.url)
+
+    branch = metadata["default_branch"]
+
+    tree_data = github_call(
+        get_repository_tree,
+        owner,
+        repo,
+        branch
+    )
+
+    source_files = filter_source_files(tree_data["tree"])
+
+    plan = create_indexing_plan(source_files)
+
+    return {
+        "repository": metadata["full_name"],
+        "branch": branch,
+        "truncated": tree_data["truncated"],
+        "partial_indexing": (
+            tree_data["truncated"]
+            or plan["partial_selection"]
+        ),
+        **plan
+    }
