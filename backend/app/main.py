@@ -1,6 +1,6 @@
-
 from fastapi import FastAPI
 from app.api.repositories import router as repository_router
+
 app = FastAPI(
     title="CodeMind AI",
     description= "AI-powered GitHub Repository Intelligence Platform",
